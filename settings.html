@@ -1,0 +1,25 @@
+<div class="inline-drawer" id="pc26fx-settings">
+ <div class="inline-drawer-toggle inline-drawer-header">
+  <b>光美特效 · Precure FX</b>
+  <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+ </div>
+ <div class="inline-drawer-content">
+  <div class="pc26fx-prefs">
+   <label for="pc26fx-mode" data-i18n="pc26fx_mode">演出模式</label>
+   <select class="text_pole interactable" id="pc26fx-mode">
+    <option value="auto" data-i18n="pc26fx_auto">自动</option>
+    <option value="full" data-i18n="pc26fx_full">完整特效</option>
+    <option value="brief" data-i18n="pc26fx_brief">简略特效</option>
+    <option value="off" data-i18n="pc26fx_off">关闭特效</option>
+   </select>
+   <small data-i18n="pc26fx_hint">自动模式在手机和低配设备上使用简略特效。</small>
+   <label class="checkbox_label" for="pc26fx-economy">
+    <input type="checkbox" class="interactable" id="pc26fx-economy">
+    <span data-i18n="pc26fx_economy">省电模式</span>
+   </label>
+   <small data-i18n="pc26fx_economy_hint">降低完整特效的绘制分辨率和帧率，减少同时播放的卡片数。</small>
+   <div class="pc26fx-info"><span id="pc26fx-status" role="status"></span><button type="button" id="pc26fx-reload" class="menu_button interactable" data-i18n="pc26fx_redraw">重新显示</button></div>
+   <small id="pc26fx-helper" role="status"></small>
+  </div>
+ </div>
+</div>

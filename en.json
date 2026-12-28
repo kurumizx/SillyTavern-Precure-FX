@@ -1,0 +1,16 @@
+{
+  "pc26fx_mode": "Effect mode",
+  "pc26fx_auto": "Automatic",
+  "pc26fx_full": "Full effects",
+  "pc26fx_brief": "Compact effects",
+  "pc26fx_off": "Off",
+  "pc26fx_hint": "Automatic mode uses compact effects on phones and lower-end devices.",
+  "pc26fx_economy": "Power saving",
+  "pc26fx_economy_hint": "Lowers animation resolution and frame rate and limits simultaneous playback.",
+  "pc26fx_redraw": "Refresh effects",
+  "pc26fx_standby": "Waiting for the companion card",
+  "pc26fx_helperReady": "Tavern Helper is ready",
+  "pc26fx_helperMissing": "Enable Tavern Helper for the opening menu and card scripts.",
+  "pc26fx_retry": "Retry",
+  "pc26fx_failure": "Effect failed to load"
+}

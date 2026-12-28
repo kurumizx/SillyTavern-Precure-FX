@@ -1,0 +1,26 @@
+{
+  "display_name": "光美特效 · Precure FX",
+  "loading_order": 125,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "kurumizx",
+  "version": "1.0.0",
+  "minimum_client_version": "1.13.0",
+  "homePage": "https://github.com/kurumizx/SillyTavern-Precure-FX",
+  "auto_update": false,
+  "hooks": {
+    "activate": "activate",
+    "disable": "disable",
+    "clean": "clean",
+    "delete": "clean"
+  },
+  "i18n": {
+    "en": "en.json",
+    "en-us": "en.json",
+    "en-gb": "en.json",
+    "en-au": "en.json",
+    "en-ca": "en.json"
+  }
+}
