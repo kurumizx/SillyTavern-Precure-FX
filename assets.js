@@ -5,7 +5,7 @@
 const packs = new Map();
 const revive = async (name) => {
     if (!/^(?:hc-(?:bell|orchestra)|hp-cards|tr-(?:sea|compact|concert|banner|ring[0-4])|gp-palace|title-logos)$/.test(name)) throw Error('Unknown image pack');
-    const url = new URL('./' + name + '.bin?v=1.0.0', import.meta.url);
+    const url = new URL('./' + name + '.bin?v=1.1.0', import.meta.url);
     const response = await fetch(url, {credentials:'same-origin'});
     if (!response.ok) throw Error(name+' '+response.status);
     const data = await response.blob();

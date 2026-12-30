@@ -2,17 +2,17 @@
  * Precure FX. Only the selected card's existing, locally rendered reply nodes are
  * candidates. A registry resolves a tag to a fixed scene before anything is loaded.
  */
-import { reserve, titleArt, freeAll } from './assets.js?v=1.0.0';
+import { reserve, titleArt, freeAll } from './assets.js?v=1.1.0';
 const KEY = 'precure_fx';
-const REV = '1.0.0';
+const REV = '1.1.0';
 const ownName = decodeURIComponent(new URL('.', import.meta.url).pathname.split('/').filter(Boolean).at(-1));
 const supported = new Set(['auto', 'full', 'brief', 'off']);
 const ctx = () => window.SillyTavern?.getContext?.();
 const cardName = '光之美少女·全系列2.6（双特效切换版）';
 const base = new URL('.', import.meta.url);
 const localUrl = file => new URL(file + '?v=' + REV, base).href;
-const tagged = /[【\[]\s*((?:技能|净化|变身|合唱|最终)\s*[:：]\s*[^【】\[\]<>\r\n]{1,200}?)\s*[】\]]/gu;
-const quick = /[【\[]\s*(?:技能|净化|变身|合唱|最终)\s*[:：]/u;
+const tagged = /[【\[]\s*((?:技能|净化|变身|合唱|最终|形态|强化)\s*[:：]\s*[^【】\[\]<>\r\n]{1,200}?)\s*[】\]]/gu;
+const quick = /[【\[]\s*(?:技能|净化|变身|合唱|最终|形态|强化)\s*[:：]/u;
 const exclude = 'textarea,input,code,pre,script,style,button,select,a,iframe,details,summary,[contenteditable="true"],.mes_reasoning,.mes_edit,.pc26fx-scene';
 const records = new Set();
 const registered = new WeakMap();
@@ -63,7 +63,8 @@ async function getJson(file) {
 }
 const logoProvider = Object.freeze({
     async get(n) {
-        if (!Number.isInteger(n) || n < 0 || n >= 22 || !runtime.alive) return '';
+        if (!Number.isInteger(n) || n < 0 || n >= 23 || !runtime.alive) return '';
+        if (n === 22) return localUrl('detective/title.webp');
         if (!artTask) artTask = titleArt().catch(e => { artTask = null; throw e; });
         art = await artTask;
         return art[n] || '';
@@ -112,7 +113,7 @@ async function settingsPanel() {
     } finally { waitingSettings = false; }
 }
 function loadRoutes() {
-    if (!routeTask) routeTask = Promise.all([import('./routes.js?v=1.0.0'),getJson('seasons.json')])
+    if (!routeTask) routeTask = Promise.all([import('./routes.js?v=1.1.0'),getJson('seasons.json')])
         .then(([engine, ids]) => { routes = engine; seasons = ids; })
         .catch(error => { routeTask = null; throw error; });
     return routeTask;
@@ -129,17 +130,28 @@ function artBundle(sid) {
     }
     return groups.get(sid);
 }
+const detectiveScenes = Object.freeze({
+    shadow: () => import('./detective/shadow.js?v=1.1.0'),
+    pair: () => import('./detective/pair.js?v=1.1.0'),
+    lilies: () => import('./detective/lilies.js?v=1.1.0'),
+    skills: () => import('./detective/skills.js?v=1.1.0'),
+    forms: () => import('./detective/forms.js?v=1.1.0'),
+});
 async function prepare(row, mode) {
     const id = row.sid;
+    if (id === 22 && Object.hasOwn(detectiveScenes, row.part)) {
+        const scene = await detectiveScenes[row.part]();
+        return w => scene.mount(w,row.raw,mode === 'brief');
+    }
     if (!Number.isInteger(id) || id < 1 || id > 21) throw new Error('Unknown season');
     if (mode === 'brief') {
-        const [engine,pack] = await Promise.all([import('./brief-runtime.js?v=1.0.0'),artBundle(id)]);
+        const [engine,pack] = await Promise.all([import('./brief-runtime.js?v=1.1.0'),artBundle(id)]);
         return w => engine.mount(w,row.raw,pack);
     }
     const file = 'full-' + String(id).padStart(2,'0') + '.js';
     const assets=reserve(row);row.lease=assets;
     const [engine,common,images] = await Promise.all([
-        import(localUrl(file)), import('./full-runtime.js?v=1.0.0'),
+        import(localUrl(file)), import('./full-runtime.js?v=1.1.0'),
         assets.loaded,
     ]);
     return w => { w.__pc26Art=images;return engine.mount(w,row.raw,common.default); };
@@ -217,7 +229,10 @@ function freeze(row, locked) {
             try { a.finish(); } catch {}
         }
     }
-    if (w.__pc26Flow) w.__pc26Flow.suspend(locked);
+    if (w.__pc26Flow) {
+        if (row.sid===22) w.document.documentElement.classList.toggle('pc-paused',locked);
+        w.__pc26Flow.suspend(locked);
+    }
     else {
         if (locked) w.document.documentElement.classList.add('pc26fx-frozen');
         else w.document.documentElement.classList.remove('pc26fx-frozen');
@@ -277,12 +292,18 @@ async function mount(row) {
         const draw=await prepare(row,mode);
         if (turn!==row.ticket || !valid(row) || mode!==effective() || !row.visible || document.hidden) return;
         const f=document.createElement('iframe');
-        f.setAttribute('sandbox','allow-same-origin');
+        // Only a resolved, bundled renderer can populate this empty document.
+        // A scripting-disabled sandbox renders canvas fallback content in Chromium.
+        f.referrerPolicy = 'no-referrer';
         f.setAttribute('scrolling','no');
         f.setAttribute('title',row.original);f.className='pc26fx-frame';
         f.style.height='1px';f.style.position='absolute';f.style.visibility='hidden';f.style.inset='0 auto auto 0';
         row.frame=f;row.el.appendChild(f);
         const w=f.contentWindow,d=w.document;
+        const policy=d.createElement('meta');
+        policy.httpEquiv='Content-Security-Policy';
+        policy.content="default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'";
+        d.head.prepend(policy);
         const pref=runtime.economy || low();
         w.__precurePreference={economy:pref};
         const baseStyle=d.createElement('style');
@@ -326,12 +347,12 @@ function createScene(original,hit) {
     const sid=seasons[hit.engine],el=document.createElement('span'),plate=document.createElement('span');
     const estimate=routes.heights[hit.id] || [240,280];
     const mobile=isTouch();
-    const height=effective()==='brief'?150:Math.max(80,estimate[mobile?0:1]);
+    const height=effective()==='brief' && sid!==22?150:Math.max(80,estimate[mobile?0:1]);
     el.className='pc26fx-scene';el.dataset.pc26fxStatus='idle';el.dataset.pc26fxId=String(hit.id);
     el.setAttribute('role','group');el.setAttribute('aria-label',original);
     plate.className='pc26fx-plate';plate.style.minHeight=height+'px';
     el.append(plate);
-    const row={el,plate,sid,original,raw:hit.raw,session,height,visible:false,frame:null,loading:false,timer:0,ticket:0,failed:false,priority:false};
+    const row={el,plate,sid,original,raw:hit.raw,part:hit.part,session,height,visible:false,frame:null,loading:false,timer:0,ticket:0,failed:false,priority:false};
     placeholder(row,false);registered.set(el,row);records.add(row);
     return row;
 }
